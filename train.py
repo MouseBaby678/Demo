@@ -312,7 +312,7 @@ def main(config: TrainConfig) -> None:
 
     n = data.y.shape[0]
     modal_dims: Dict[str, int] = {m: x.shape[1] for m, x in data.x_by_modal.items()}
-    num_classes = int(data.y.max().item() + 1)
+    num_classes = len(torch.unique(data.y))
     
     print(f"Samples: {n} | Classes: {num_classes} | Modalities: {list(modal_dims.keys())}", flush=True)
 

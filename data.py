@@ -39,7 +39,12 @@ def build_modal_tensors(df: pd.DataFrame, modal_features: Dict[str, List[str]]) 
             raise ValueError(f"Missing columns for modal '{modal}': {missing[:5]}")
         x = df[cols].to_numpy(dtype=np.float32)
         x_by_modal[modal] = torch.from_numpy(x)
-    y = torch.from_numpy(df[LABEL_COL].to_numpy(dtype=np.int64))
+    y_raw = df[LABEL_COL].to_numpy(dtype=np.int64)
+    # 将标签映射到从0开始的连续整数 (PyTorch CrossEntropyLoss 要求)
+    unique_labels = np.unique(y_raw)
+    label_map = {label: idx for idx, label in enumerate(unique_labels)}
+    y_mapped = np.array([label_map[label] for label in y_raw], dtype=np.int64)
+    y = torch.from_numpy(y_mapped)
     return ModalData(x_by_modal=x_by_modal, y=y, feature_names=modal_features)
 
 
